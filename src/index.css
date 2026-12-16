@@ -1,0 +1,257 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ==========================================================================
+   STUDY LABS — Soft Lavender & Vibrant Violet Design Tokens
+   Light Mode (Default): "Soft Lavender & Vibrant Violet"
+   Dark Mode:            "Deep Indigo & Soft Electric Violet"
+   ========================================================================== */
+
+:root {
+  --font-display: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-sans: 'DM Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+  /* Light Mode Surfaces */
+  --bg-canvas: #F4F2FC;
+  --bg-sidebar: #ECE8FA;
+  --bg-sidebar-hover: #E0DAF6;
+  --bg-surface: #FFFFFF;
+  --bg-subtle: #F0ECFB;
+  --bg-hover: #E5E0FA;
+  --bg-row-hover: rgba(124, 92, 252, 0.04);
+  --surface-header: rgba(255, 255, 255, 0.92);
+
+  /* Primary Violet (exact #7C5CFC accent; AA-safe action/text companions) */
+  --primary: #7C5CFC;
+  --primary-action: #6F4BF6;
+  --primary-hover: #5D3AE5;
+  --primary-soft: #EDE9FE;
+  --primary-border: #C4B5FD;
+  --primary-contrast: #FFFFFF;
+  --primary-text: #5B38E8;
+
+  /* Warm Amber Gold (Study Streak flames & Starred Important Topics) */
+  --accent-gold: #F59E0B;
+  --accent-gold-text: #9A5B04;
+  --accent-gold-soft: #FEF3C7;
+  --accent-gold-border: #FCD34D;
+
+  /* Priority Badges (Soft Rose, Warm Amber Cream, Cool Periwinkle Slate) */
+  --priority-high-bg: #FCE7F3;
+  --priority-high-text: #BE185D;
+  --priority-high-border: #FBCFE8;
+
+  --priority-medium-bg: #FEF3C7;
+  --priority-medium-text: #B45309;
+  --priority-medium-border: #FDE68A;
+
+  --priority-low-bg: #E0E7FF;
+  --priority-low-text: #4338CA;
+  --priority-low-border: #C7D2FE;
+
+  /* Destructive / Focus-Area Rose-Crimson (AA-safe on light surfaces) */
+  --danger: #BE185D;
+  --danger-hover: #9D174D;
+  --danger-text: #BE185D;
+  --danger-contrast: #FFFFFF;
+  --danger-soft: #FCE7F3;
+  --danger-border: #FBCFE8;
+
+  /* Typography */
+  --text-main: #1E1B2E;
+  --text-primary: #1E1B2E;
+  --text-secondary: #433D5E;
+  --text-muted: #6B6584;
+
+  /* Hairline Borders */
+  --border-light: #E3DFF5;
+  --border-hairline: #E3DFF5;
+  --border-strong: #CCC5EA;
+
+  /* Adaptive Subject Color Tokens (Harmonized with Lavender & Violet) */
+  --subj-violet: #7C5CFC;
+  --subj-indigo: #4F46E5;
+  --subj-rose: #DB2777;
+  --subj-amber: #D97706;
+  --subj-orchid: #9333EA;
+  --subj-periwinkle: #6366F1;
+
+  /* Violet Consistency Heatmap Intensity Scale (WCAG AA day ink) */
+  --heat-0-bg: #F4F2FC;
+  --heat-0-border: #E3DFF5;
+  --heat-0-text: #6B6584;
+  --heat-1-bg: #EDE9FE;
+  --heat-1-border: #DDD6FE;
+  --heat-1-text: #4C1D95;
+  --heat-2-bg: #DDD6FE;
+  --heat-2-border: #C4B5FD;
+  --heat-2-text: #3B0764;
+  --heat-3-bg: #A78BFA;
+  --heat-3-border: #8B5CF6;
+  --heat-3-text: #1E1B2E;
+  --heat-4-bg: #6F4BF6;
+  --heat-4-border: #5D3AE5;
+  --heat-4-text: #FFFFFF;
+
+  /* Compatibility Aliases */
+  --accent-primary: var(--primary-action);
+  --accent-hover: var(--primary-hover);
+  --accent-soft: var(--primary-soft);
+  --accent-contrast: var(--primary-contrast);
+
+  --primary-cool: var(--primary-action);
+  --primary-cool-hover: var(--primary-hover);
+  --primary-cool-soft: var(--primary-soft);
+  --primary-cool-border: var(--primary-border);
+  --primary-cool-contrast: var(--primary-contrast);
+
+  --secondary-cool: var(--primary);
+  --secondary-cool-text: var(--primary-text);
+  --secondary-cool-soft: var(--primary-soft);
+  --secondary-cool-border: var(--primary-border);
+
+  --accent-warm: var(--danger);
+  --accent-warm-hover: var(--danger-hover);
+  --accent-warm-text: var(--danger-text);
+  --accent-warm-soft: var(--danger-soft);
+  --accent-warm-border: var(--danger-border);
+
+  --highlight-warm: var(--accent-gold);
+  --highlight-warm-text: var(--accent-gold-text);
+  --highlight-warm-soft: var(--accent-gold-soft);
+  --highlight-warm-border: var(--accent-gold-border);
+
+  --radius-card: 16px;
+  --radius-control: 10px;
+}
+
+.dark {
+  /* Dark Mode: Deep Indigo & Soft Electric Violet */
+  --bg-canvas: #13111C;
+  --bg-sidebar: #1A1726;
+  --bg-sidebar-hover: #252136;
+  --bg-surface: #211E30;
+  --bg-subtle: #2A263D;
+  --bg-hover: #342F4B;
+  --bg-row-hover: rgba(148, 123, 255, 0.08);
+  --surface-header: rgba(26, 23, 38, 0.92);
+
+  /* Soft Electric Violet (#947BFF) with deep indigo ink (AA 5.8:1) */
+  --primary: #947BFF;
+  --primary-action: #947BFF;
+  --primary-hover: #A690FF;
+  --primary-soft: #2B2544;
+  --primary-border: #4B3E80;
+  --primary-contrast: #13111C;
+  --primary-text: #C0B0FF;
+
+  /* Warm Amber Gold (Dark Mode) */
+  --accent-gold: #FBBF24;
+  --accent-gold-text: #FCD34D;
+  --accent-gold-soft: #362913;
+  --accent-gold-border: #63491E;
+
+  /* Priority Badges (Dark Mode — soft tinted bg + bright AA ink) */
+  --priority-high-bg: #3D1A2E;
+  --priority-high-text: #F9A8D4;
+  --priority-high-border: #6B274C;
+
+  --priority-medium-bg: #3B2A14;
+  --priority-medium-text: #FCD34D;
+  --priority-medium-border: #6B4A1E;
+
+  --priority-low-bg: #23244D;
+  --priority-low-text: #A5B4FC;
+  --priority-low-border: #3E4182;
+
+  /* Destructive / Focus-Area Rose (Dark Mode) */
+  --danger: #FB7185;
+  --danger-hover: #FDA4AF;
+  --danger-text: #FDA4AF;
+  --danger-contrast: #13111C;
+  --danger-soft: #3D1A2E;
+  --danger-border: #6B274C;
+
+  /* Typography */
+  --text-main: #F2EFFC;
+  --text-primary: #F2EFFC;
+  --text-secondary: #CEC7E6;
+  --text-muted: #A8A0C4;
+
+  /* Hairline Borders */
+  --border-light: #2F2A45;
+  --border-hairline: #2F2A45;
+  --border-strong: #463F66;
+
+  /* Adaptive Subject Color Tokens (Dark Mode) */
+  --subj-violet: #947BFF;
+  --subj-indigo: #818CF8;
+  --subj-rose: #F472B6;
+  --subj-amber: #FBBF24;
+  --subj-orchid: #C084FC;
+  --subj-periwinkle: #A5B4FC;
+
+  /* Violet Consistency Heatmap Intensity Scale (Dark Mode, AA day ink) */
+  --heat-0-bg: #181523;
+  --heat-0-border: #2F2A45;
+  --heat-0-text: #A8A0C4;
+  --heat-1-bg: #2A224A;
+  --heat-1-border: #3B3068;
+  --heat-1-text: #DDD6FE;
+  --heat-2-bg: #3E3173;
+  --heat-2-border: #534299;
+  --heat-2-text: #EDE9FE;
+  --heat-3-bg: #5B46B0;
+  --heat-3-border: #735BD4;
+  --heat-3-text: #FFFFFF;
+  --heat-4-bg: #947BFF;
+  --heat-4-border: #B2A0FF;
+  --heat-4-text: #13111C;
+}
+
+@layer base {
+  html,
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--bg-canvas);
+    color: var(--text-main);
+    transition: background-color 180ms cubic-bezier(0.16, 1, 0.3, 1),
+      color 180ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .dark body {
+    letter-spacing: 0.005em;
+  }
+
+  h1,
+  h2,
+  h3,
+  .font-display {
+    font-family: var(--font-display);
+  }
+
+  .font-mono,
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
