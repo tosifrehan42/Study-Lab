@@ -3,26 +3,35 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>STUDY LABS — Student Productivity &amp; Syllabus Workspace</title>
+    <title>STUDY LABS</title>
     <meta
       name="description"
-      content="A clean, distraction-free student productivity and full-year syllabus management workspace with priority task ordering, subject study sequencing, exam countdowns, and important topic mapping."
+      content="Clean, scalable frontend foundation for STUDY LABS built with React, TypeScript, Vite, and Tailwind CSS."
     />
-    <meta property="og:title" content="STUDY LABS — Student Productivity & Syllabus Workspace" />
+    <meta property="og:title" content="STUDY LABS" />
     <meta
       property="og:description"
-      content="Organize priority study tasks, map your full-year syllabus across subjects, track live exam countdowns, and highlight key topics."
+      content="Clean, scalable frontend foundation for STUDY LABS built with React, TypeScript, Vite, and Tailwind CSS."
     />
     <meta property="og:type" content="website" />
-    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..600;1,9..40,400..600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap"
       rel="stylesheet"
     />
+    <script>
+      try {
+        if (window.localStorage.getItem('study-labs:theme') === 'dark') {
+          document.documentElement.classList.add('dark');
+        }
+      } catch {
+        // Ignore storage access errors in restricted browsing contexts.
+      }
+    </script>
   </head>
-  <body class="antialiased">
+  <body class="bg-background text-foreground font-sans antialiased">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
