@@ -1,6 +1,6 @@
 {
   "name": "STUDY LABS",
-  "description": "Clean, scalable frontend foundation for STUDY LABS built with React, TypeScript, Vite, and Tailwind CSS.",
+  "description": "A clean, distraction-free student productivity and full-year syllabus management workspace with priority task ordering, subject study sequencing, exam countdowns, and important topic mapping.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }
