@@ -6,6 +6,7 @@ import {
   Download,
   FileSpreadsheet,
   Plus,
+  ScanLine,
   Table2,
   Trash2,
   Upload,
@@ -27,16 +28,19 @@ import {
   getTodayDateString,
 } from '../utils/studyLogic';
 import { CalendarDatePickerPopover } from './CalendarDatePickerPopover';
+import { DatesheetScannerTab, type ScannedImportPayload } from './DatesheetScannerTab';
 
-export type DatesheetModalTab = 'single' | 'bulk' | 'upload';
+export type DatesheetModalTab = 'single' | 'bulk' | 'upload' | 'scan';
 
 interface DatesheetModalProps {
   subjects: Subject[];
+  exams: ExamEntry[];
   editingExam: ExamEntry | null;
   initialTab?: DatesheetModalTab;
   onClose: () => void;
   onSaveSingleExam: (entry: Omit<ExamEntry, 'id'>, editingId: string | null) => void;
   onSaveBulkExams: (entries: Array<Omit<ExamEntry, 'id'>>) => void;
+  onImportScannedExams: (payload: ScannedImportPayload) => void;
 }
 
 function getDefaultUpcomingDate(): string {
@@ -74,11 +78,13 @@ function buildInitialSubjectRows(subjects: Subject[]): BulkExamDraftRow[] {
 
 export function DatesheetModal({
   subjects,
+  exams,
   editingExam,
   initialTab = 'single',
   onClose,
   onSaveSingleExam,
   onSaveBulkExams,
+  onImportScannedExams,
 }: DatesheetModalProps) {
   const isEditing = Boolean(editingExam);
   const orderedSubjects = [...subjects].sort((a, b) => a.order - b.order);
@@ -152,8 +158,14 @@ export function DatesheetModal({
   const [calendarTarget, setCalendarTarget] = useState<
     | { kind: 'single' }
     | { kind: 'row'; tab: 'bulk' | 'upload'; rowId: string; currentDate: string; label: string }
+    | { kind: 'scan'; rowId: string; currentDate: string; label: string }
     | null
   >(null);
+  const [scanCalendarUpdate, setScanCalendarUpdate] = useState<{
+    rowId: string;
+    date: string;
+    seq: number;
+  } | null>(null);
 
   const [formError, setFormError] = useState('');
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -532,7 +544,11 @@ export function DatesheetModal({
     </div>
   );
 
-  const isWide = !isEditing && activeTab !== 'single';
+  const modalWidthClass = isEditing || activeTab === 'single'
+    ? 'max-w-2xl'
+    : activeTab === 'scan'
+      ? 'max-w-[1360px]'
+      : 'max-w-5xl';
 
   return (
     <div
@@ -542,9 +558,7 @@ export function DatesheetModal({
       aria-labelledby="datesheet-modal-title"
     >
       <div
-        className={`flex max-h-[92vh] w-full flex-col overflow-hidden rounded-2xl border border-[var(--border-light)] bg-[var(--bg-surface)] shadow-2xl transition-[max-width] duration-200 ${
-          isWide ? 'max-w-5xl' : 'max-w-2xl'
-        }`}
+        className={`flex max-h-[92vh] w-full flex-col overflow-hidden rounded-2xl border border-[var(--border-light)] bg-[var(--bg-surface)] shadow-2xl transition-[max-width] duration-200 ${modalWidthClass}`}
       >
         {/* Header */}
         <div className="border-b border-[var(--border-light)] px-5 py-4 sm:px-6">
@@ -559,7 +573,7 @@ export function DatesheetModal({
               <p className="mt-0.5 text-xs text-[var(--text-muted)]">
                 {isEditing
                   ? 'Update the exam details, date, time, or syllabus scope.'
-                  : 'Add one exam, fill multiple subjects at once, or import from CSV / Excel / pasted rows.'}
+                  : 'Add one exam, fill multiple subjects at once, import CSV/Excel, or scan an image / PDF datesheet.'}
               </p>
             </div>
             <button
@@ -572,7 +586,7 @@ export function DatesheetModal({
             </button>
           </div>
 
-          {/* 3-Tab Switch (Add mode only) */}
+          {/* 4-Tab Switch (Add mode only) */}
           {!isEditing && (
             <div className="mt-4 overflow-x-auto">
               <div
@@ -584,7 +598,8 @@ export function DatesheetModal({
                   [
                     { id: 'single', label: 'Single Entry', icon: CalendarPlus },
                     { id: 'bulk', label: 'Bulk Add Datesheet', icon: Table2 },
-                    { id: 'upload', label: 'Upload File', icon: FileSpreadsheet },
+                    { id: 'upload', label: 'CSV / Excel', icon: FileSpreadsheet },
+                    { id: 'scan', label: 'Scan / Upload', icon: ScanLine },
                   ] as const
                 ).map((tab) => {
                   const Icon = tab.icon;
@@ -878,6 +893,29 @@ export function DatesheetModal({
               </button>
             </div>
           </form>
+        ) : activeTab === 'scan' && !isEditing ? (
+          <DatesheetScannerTab
+            subjects={subjects}
+            existingExams={exams}
+            onConfirmImport={(payload) => {
+              onImportScannedExams(payload);
+              onClose();
+            }}
+            onOpenCalendarForRow={(row, index) =>
+              setCalendarTarget({
+                kind: 'scan',
+                rowId: row.rowId,
+                currentDate: row.examDate,
+                label: row.subjectName || `Row ${index + 1}`,
+              })
+            }
+            onSwitchTab={(tab) => {
+              setActiveTab(tab);
+              setFormError('');
+            }}
+            onClose={onClose}
+            calendarSelectedUpdate={scanCalendarUpdate}
+          />
         ) : (
           /* Tab 2 (Bulk) & Tab 3 (Upload / Paste) */
           <div className="flex min-h-0 flex-1 flex-col">
@@ -1088,6 +1126,12 @@ export function DatesheetModal({
                 if (calendarTarget.kind === 'single') {
                   setExamDate(newDate);
                   if (formError) setFormError('');
+                } else if (calendarTarget.kind === 'scan') {
+                  setScanCalendarUpdate((prev) => ({
+                    rowId: calendarTarget.rowId,
+                    date: newDate,
+                    seq: (prev?.seq ?? 0) + 1,
+                  }));
                 } else {
                   updateRow(calendarTarget.tab, calendarTarget.rowId, {
                     examDate: newDate,

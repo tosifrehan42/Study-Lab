@@ -8,6 +8,7 @@ import { CheckCircle2, X } from 'lucide-react';
 import { ConfirmDialog } from './components/ConfirmDialog';
 import { DashboardView } from './components/DashboardView';
 import { ExamDatesheetView } from './components/ExamDatesheetView';
+import type { ScannedImportPayload } from './components/DatesheetScannerTab';
 import { MarksAnalyticsView } from './components/MarksAnalyticsView';
 import { MobileBottomNav } from './components/MobileBottomNav';
 import { Sidebar } from './components/Sidebar';
@@ -645,6 +646,99 @@ export default function App() {
     });
   };
 
+  const handleImportScannedExams = (payload: ScannedImportPayload) => {
+    const totalCount = payload.examsToAdd.length + payload.examsToReplace.length;
+    if (totalCount === 0) return;
+
+    const palette = ['#7C5CFC', '#4F46E5', '#DB2777', '#D97706', '#9333EA', '#6366F1'];
+    let createdSubjectsCount = 0;
+
+    setWorkspace((prev) => {
+      const subjectIdByName = new Map<string, string>();
+      for (const s of prev.subjects) {
+        subjectIdByName.set(s.name.trim().toLowerCase(), s.id);
+      }
+
+      const nextSubjects = [...prev.subjects];
+      if (payload.autoCreateSubjects && payload.newSubjectNames.length > 0) {
+        const seenNew = new Set<string>();
+        for (const rawName of payload.newSubjectNames) {
+          const cleanName = rawName.trim();
+          const key = cleanName.toLowerCase();
+          if (!cleanName || subjectIdByName.has(key) || seenNew.has(key)) continue;
+          seenNew.add(key);
+          const newId = generateId('subj');
+          nextSubjects.push({
+            id: newId,
+            name: cleanName,
+            color: palette[nextSubjects.length % palette.length],
+            order: nextSubjects.length,
+            chapters: [],
+          });
+          subjectIdByName.set(key, newId);
+          createdSubjectsCount += 1;
+        }
+      }
+
+      const resolveSubjectId = (entry: Omit<ExamEntry, 'id'>): string | undefined => {
+        if (entry.subjectId && nextSubjects.some((s) => s.id === entry.subjectId)) {
+          return entry.subjectId;
+        }
+        return subjectIdByName.get(entry.subjectName.trim().toLowerCase());
+      };
+
+      const replaceMap = new Map<string, Omit<ExamEntry, 'id'>>();
+      for (const item of payload.examsToReplace) {
+        replaceMap.set(item.existingId, {
+          ...item.entry,
+          subjectId: resolveSubjectId(item.entry),
+        });
+      }
+
+      const updatedExisting = prev.exams.map((ex) => {
+        const replacement = replaceMap.get(ex.id);
+        return replacement ? { ...replacement, id: ex.id } : ex;
+      });
+
+      const inserted = payload.examsToAdd.map((entry) => ({
+        ...entry,
+        subjectId: resolveSubjectId(entry),
+        id: generateId('exam'),
+      }));
+
+      return {
+        ...prev,
+        subjects: nextSubjects,
+        exams: [...updatedExisting, ...inserted],
+      };
+    });
+
+    const parts: string[] = [
+      `${totalCount} ${totalCount === 1 ? 'exam' : 'exams'} imported from ${payload.sourceLabel || 'your datesheet'}`,
+    ];
+    if (payload.examsToReplace.length > 0) {
+      parts.push(`${payload.examsToReplace.length} updated`);
+    }
+    if (payload.autoCreateSubjects && payload.newSubjectNames.length > 0) {
+      const uniqueCount = new Set(
+        payload.newSubjectNames
+          .map((n) => n.trim().toLowerCase())
+          .filter(
+            (n) => n && !workspace.subjects.some((s) => s.name.trim().toLowerCase() === n)
+          )
+      ).size;
+      const shownCount = createdSubjectsCount || uniqueCount;
+      if (shownCount > 0) {
+        parts.push(`${shownCount} ${shownCount === 1 ? 'subject' : 'subjects'} added to Syllabus`);
+      }
+    }
+
+    setNotice({
+      type: 'success',
+      text: `${parts.join(' · ')}.`,
+    });
+  };
+
   const handleUpdateExam = (examId: string, updates: Omit<ExamEntry, 'id'>) => {
     setWorkspace((prev) => ({
       ...prev,
@@ -854,6 +948,7 @@ export default function App() {
               subjects={workspace.subjects}
               onAddExam={handleAddExam}
               onAddExamsBulk={handleAddExamsBulk}
+              onImportScannedExams={handleImportScannedExams}
               onUpdateExam={handleUpdateExam}
               onRequestDeleteExam={handleRequestDeleteExam}
               onOpenSubject={(subjId) =>

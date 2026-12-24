@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Calendar, Clock, Edit3, Plus, Trash2 } from 'lucide-react';
+import { Calendar, Clock, Edit3, Plus, ScanLine, Trash2 } from 'lucide-react';
 import type { ExamEntry, Subject } from '../types/study';
 import {
   OTHER_EXAM_TYPE_OPTION,
@@ -12,12 +12,14 @@ import {
 } from '../utils/studyLogic';
 import { CalendarDatePickerPopover } from './CalendarDatePickerPopover';
 import { DatesheetModal, type DatesheetModalTab } from './DatesheetModal';
+import type { ScannedImportPayload } from './DatesheetScannerTab';
 
 interface ExamDatesheetViewProps {
   exams: ExamEntry[];
   subjects: Subject[];
   onAddExam: (entry: Omit<ExamEntry, 'id'>) => void;
   onAddExamsBulk: (entries: Array<Omit<ExamEntry, 'id'>>) => void;
+  onImportScannedExams: (payload: ScannedImportPayload) => void;
   onUpdateExam: (examId: string, updates: Omit<ExamEntry, 'id'>) => void;
   onRequestDeleteExam: (exam: ExamEntry) => void;
   onOpenSubject?: (subjectId: string) => void;
@@ -40,6 +42,7 @@ export function ExamDatesheetView({
   subjects,
   onAddExam,
   onAddExamsBulk,
+  onImportScannedExams,
   onUpdateExam,
   onRequestDeleteExam,
   onOpenSubject,
@@ -138,14 +141,24 @@ export function ExamDatesheetView({
             </p>
           </div>
 
-          <button
-            type="button"
-            onClick={() => openAddModal('single')}
-            className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 rounded-[10px] bg-[var(--primary-action)] px-4 py-2.5 text-sm font-semibold text-[var(--primary-contrast)] transition-colors hover:bg-[var(--primary-hover)]"
-          >
-            <Plus className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span>Add / Upload Datesheet</span>
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => openAddModal('scan')}
+              className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 rounded-[10px] border border-[var(--primary-border)] bg-[var(--primary-soft)] px-4 py-2.5 text-sm font-semibold text-[var(--primary-text)] transition-colors hover:border-[var(--primary-cool)] hover:bg-[var(--primary-cool-soft)]"
+            >
+              <ScanLine className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>Scan Datesheet</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => openAddModal('single')}
+              className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 rounded-[10px] bg-[var(--primary-action)] px-4 py-2.5 text-sm font-semibold text-[var(--primary-contrast)] transition-colors hover:bg-[var(--primary-hover)]"
+            >
+              <Plus className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>Add / Upload Datesheet</span>
+            </button>
+          </div>
         </div>
 
         {/* Concise Exam Type Filter Bar */}
@@ -190,16 +203,26 @@ export function ExamDatesheetView({
               No exams scheduled yet
             </p>
             <p className="mt-1 text-sm text-[var(--text-muted)]">
-              Add a single exam, bulk-fill all subjects at once, or upload a CSV/Excel datesheet.
+              Add a single exam, bulk-fill all subjects, upload CSV/Excel, or scan an image / PDF datesheet.
             </p>
-            <button
-              type="button"
-              onClick={() => openAddModal('single')}
-              className="mt-4 inline-flex items-center gap-1.5 rounded-[10px] bg-[var(--primary-action)] px-4 py-2 text-sm font-semibold text-[var(--primary-contrast)] hover:bg-[var(--primary-hover)]"
-            >
-              <Plus className="h-4 w-4" aria-hidden="true" />
-              <span>Add / Upload Datesheet</span>
-            </button>
+            <div className="mt-4 flex flex-wrap justify-center gap-2">
+              <button
+                type="button"
+                onClick={() => openAddModal('scan')}
+                className="inline-flex items-center gap-1.5 rounded-[10px] border border-[var(--primary-border)] bg-[var(--primary-soft)] px-4 py-2 text-sm font-semibold text-[var(--primary-text)] hover:bg-[var(--primary-cool-soft)]"
+              >
+                <ScanLine className="h-4 w-4" aria-hidden="true" />
+                <span>Scan Datesheet</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => openAddModal('single')}
+                className="inline-flex items-center gap-1.5 rounded-[10px] bg-[var(--primary-action)] px-4 py-2 text-sm font-semibold text-[var(--primary-contrast)] hover:bg-[var(--primary-hover)]"
+              >
+                <Plus className="h-4 w-4" aria-hidden="true" />
+                <span>Add / Upload Datesheet</span>
+              </button>
+            </div>
           </div>
         ) : filteredExams.length === 0 ? (
           <div className="p-10 text-center">
@@ -525,10 +548,11 @@ export function ExamDatesheetView({
         </div>
       )}
 
-      {/* Unified 3-Tab Add / Upload / Edit Datesheet Modal */}
+      {/* Unified 4-Tab Add / Upload / Scan / Edit Datesheet Modal */}
       {modalOpen && (
         <DatesheetModal
           subjects={subjects}
+          exams={exams}
           editingExam={editingExam}
           initialTab={modalInitialTab}
           onClose={() => setModalOpen(false)}
@@ -539,6 +563,10 @@ export function ExamDatesheetView({
           }}
           onSaveBulkExams={(entries) => {
             onAddExamsBulk(entries);
+            setNowMs(Date.now());
+          }}
+          onImportScannedExams={(payload) => {
+            onImportScannedExams(payload);
             setNowMs(Date.now());
           }}
         />
